@@ -599,12 +599,33 @@ ${answers.map((a: string, i: number) => `Answer ${i + 1}: ${a}`).join('\n')}`,
   // Vite middleware in development, static dist in production
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
-    const disableHmr =
-      process.env.DISABLE_HMR === 'true' || Boolean(process.env.K_SERVICE);
+    const disableHmr = process.env.DISABLE_HMR === 'true';
+
+    // Explicitly allowlist only the configured preview host(s) for Vite's
+    // WebSocket host check without disabling host validation or token auth.
+    const allowedHosts: string[] = [];
+    if (process.env.APP_URL) {
+      try {
+        const previewHost = new URL(process.env.APP_URL).hostname;
+        if (previewHost) {
+          allowedHosts.push(previewHost);
+          if (previewHost.startsWith('ais-dev-')) {
+            allowedHosts.push(previewHost.replace(/^ais-dev-/, 'ais-pre-'));
+          }
+        }
+      } catch {
+        // Ignore malformed APP_URL
+      }
+    }
+
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
-        hmr: disableHmr ? false : { server: httpServer },
+        allowedHosts: allowedHosts.length > 0 ? allowedHosts : undefined,
+        hmr: !disableHmr,
+        ws: {
+          server: httpServer,
+        },
         watch: disableHmr ? null : {},
       },
       appType: 'spa',

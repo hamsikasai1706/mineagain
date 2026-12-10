@@ -1,0 +1,6 @@
+{
+  "name": "MineAgain",
+  "description": "Lost it. Find it. Make it yours again. AI-powered lost-and-found platform with Gemini SmartMatch, Memory Clues, private ownership verification, and multilingual support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

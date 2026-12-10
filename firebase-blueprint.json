@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile settings without self-assigned roles.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "language": { "type": "string", "enum": ["en", "te", "hi"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "language", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator membership record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "ItemReport": {
+      "title": "ItemReport",
+      "description": "Public lost or found item report. Never stores private contact details or private ownership verification answers.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["lost", "found"] },
+        "itemName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Electronics",
+            "Wallet & Cards",
+            "Keys",
+            "Bags & Luggage",
+            "Jewelry & Watches",
+            "Documents & ID",
+            "Eyewear",
+            "Clothing",
+            "Pets",
+            "Other"
+          ]
+        },
+        "description": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "eventDate": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "location": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "color": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "identifyingFeatures": { "type": "string", "maxLength": 600 },
+        "imageUrl": { "type": "string", "maxLength": 1000 },
+        "contactMethod": { "type": "string", "enum": ["in_app", "masked_email", "masked_phone"] },
+        "verificationQuestions": { "type": "array", "description": "Up to 3 non-public prompt questions asked during recovery claim." },
+        "status": { "type": "string", "enum": ["open", "matched", "verification_pending", "recovered", "flagged", "archived"] },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "isPublic": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "duplicateOfId": { "type": "string", "maxLength": 128 },
+        "flagCount": { "type": "integer" },
+        "moderationStatus": { "type": "string", "enum": ["clean", "under_review", "duplicate", "removed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "type",
+        "itemName",
+        "category",
+        "description",
+        "eventDate",
+        "location",
+        "color",
+        "identifyingFeatures",
+        "imageUrl",
+        "contactMethod",
+        "verificationQuestions",
+        "status",
+        "reporterId",
+        "reporterName",
+        "isPublic",
+        "isDemo",
+        "duplicateOfId",
+        "flagCount",
+        "moderationStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateContact": {
+      "title": "PrivateContact",
+      "description": "Strictly isolated PII contact preference value and finder secret reference notes. Readable only by the reporter and admins.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contactPreference": { "type": "string", "enum": ["in_app", "masked_email", "masked_phone"] },
+        "contactValue": { "type": "string", "maxLength": 160 },
+        "finderSecretNotes": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "contactPreference", "contactValue", "finderSecretNotes", "createdAt", "updatedAt"]
+    },
+    "RecoveryClaim": {
+      "title": "RecoveryClaim",
+      "description": "Recovery request tracking status and timeline between claimant and finder without exposing private answers.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "reportType": { "type": "string", "enum": ["lost", "found"] },
+        "finderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "claimantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "claimantName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["request_sent", "verification_pending", "approved", "recovered", "rejected"] },
+        "verificationReadiness": { "type": "string", "maxLength": 400 },
+        "handoverNote": { "type": "string", "maxLength": 300 },
+        "timeline": { "type": "array", "description": "Up to 10 recovery status timeline events." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "reportId",
+        "reportTitle",
+        "reportType",
+        "finderId",
+        "claimantId",
+        "claimantName",
+        "status",
+        "verificationReadiness",
+        "handoverNote",
+        "timeline",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PrivateClaimAnswers": {
+      "title": "PrivateClaimAnswers",
+      "description": "Claimant private ownership verification answers. Strictly inaccessible to the finder; readable only by claimant and admin moderators.",
+      "type": "object",
+      "properties": {
+        "claimantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "question1": { "type": "string", "maxLength": 200 },
+        "answer1": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "question2": { "type": "string", "maxLength": 200 },
+        "answer2": { "type": "string", "maxLength": 400 },
+        "question3": { "type": "string", "maxLength": 200 },
+        "answer3": { "type": "string", "maxLength": 400 },
+        "additionalProof": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "claimantId",
+        "question1",
+        "answer1",
+        "question2",
+        "answer2",
+        "question3",
+        "answer3",
+        "additionalProof",
+        "createdAt"
+      ]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User-scoped notifications for SmartMatch alerts, recovery status changes, and moderation updates.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["match", "claim_update", "moderation", "system"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "relatedReportId": { "type": "string", "maxLength": 128 },
+        "relatedClaimId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "recipientId",
+        "senderId",
+        "type",
+        "title",
+        "message",
+        "relatedReportId",
+        "relatedClaimId",
+        "read",
+        "createdAt"
+      ]
+    },
+    "ModerationFlag": {
+      "title": "ModerationFlag",
+      "description": "Flagged suspicious or duplicate reports queued for admin moderation.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reportTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "enum": ["duplicate", "suspicious", "spam", "personal_info_exposed"] },
+        "details": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "reportTitle", "reporterId", "reason", "details", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile preferences (language, display name)."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role registry."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ItemReport" },
+      "description": "Public lost and found reports without PII."
+    },
+    "/reports/{reportId}/privateContact/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateContact" },
+      "description": "Isolated private contact info and finder secret notes."
+    },
+    "/claims/{claimId}": {
+      "schema": { "$ref": "#/entities/RecoveryClaim" },
+      "description": "Ownership recovery request status and timeline."
+    },
+    "/claims/{claimId}/privateAnswers/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateClaimAnswers" },
+      "description": "Claimant private verification answers hidden from finders."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Per-user notifications."
+    },
+    "/moderationFlags/{flagId}": {
+      "schema": { "$ref": "#/entities/ModerationFlag" },
+      "description": "Suspicious or duplicate report flags for admin moderation."
+    }
+  }
+}
